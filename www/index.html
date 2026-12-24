@@ -3,454 +3,1023 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>GR Conversion Tool (Offline)</title>
+  <!-- STRICT 100% OFFLINE SECURITY: ZERO INTERNET ACCESS -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline'; connect-src 'none'; img-src 'self' data:; font-src 'self' data:; media-src 'none'; object-src 'none'; frame-src 'none';" />
+  <title>GR CONVERSION TOOL — Secure All-India Edition</title>
   <style>
     :root {
       --bg: #0f172a;
       --card: #1e293b;
-      --text: #f8fafc;
+      --input-bg: #0b1220;
+      --border: #334155;
+      --text: #f1f5f9;
       --muted: #94a3b8;
       --accent: #22c55e;
-      --accent-dark: #16a34a;
-      --border: #334155;
-      --input-bg: #0b1120;
+      --accent-hover: #16a34a;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --info: #38bdf8;
     }
     body.day-mode {
       --bg: #f1f5f9;
       --card: #ffffff;
+      --input-bg: #f8fafc;
+      --border: #cbd5e1;
       --text: #0f172a;
       --muted: #475569;
-      --accent: #15803d;
-      --accent-dark: #166534;
-      --border: #cbd5e1;
-      --input-bg: #f8fafc;
+      --accent: #16a34a;
+      --accent-hover: #15803d;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      margin: 0; padding: 0;
-      background: var(--bg); color: var(--text);
-      padding-bottom: 40px;
-    }
-    header {
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 40px; }
+
+    /* Header */
+    .header {
       background: var(--card);
-      border-bottom: 2px solid var(--accent);
-      padding: 14px 16px;
-      display: flex; justify-content: space-between; align-items: center;
-      position: sticky; top: 0; z-index: 10;
-    }
-    header h1 { margin: 0; font-size: 1.05rem; letter-spacing: 0.5px; }
-    .theme-btn {
-      background: var(--input-bg); color: var(--text);
-      border: 1px solid var(--border); border-radius: 6px;
-      padding: 6px 10px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
-    }
-    .tabs {
-      display: flex; background: var(--card);
       border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 50;
     }
-    .tab {
-      flex: 1; padding: 12px 6px; text-align: center;
-      font-size: 0.85rem; font-weight: 700; color: var(--muted);
-      border: none; background: transparent; cursor: pointer;
+    .header h1 { font-size: 16px; font-weight: 700; letter-spacing: 0.5px; }
+    .header-actions { display: flex; gap: 8px; align-items: center; }
+    .btn-sm {
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-lock { border-color: var(--warn); color: var(--warn); }
+
+    /* Offline Badge */
+    .offline-bar {
+      background: rgba(34, 197, 94, 0.12);
+      color: var(--accent);
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-bottom: 1px solid rgba(34, 197, 94, 0.25);
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .tab-btn {
+      flex: 1;
+      min-width: 85px;
+      padding: 12px 8px;
+      background: transparent;
+      border: none;
       border-bottom: 3px solid transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
     }
-    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
-    .container { padding: 14px; max-width: 600px; margin: 0 auto; }
-    .panel { display: none; }
-    .panel.active { display: block; }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    /* Container & Cards */
+    .container { max-width: 600px; margin: 0 auto; padding: 14px; }
     .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 10px; padding: 14px; margin-bottom: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
     }
-    .card h2 { margin: 0 0 12px 0; font-size: 0.95rem; color: var(--accent); text-transform: uppercase; }
-    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    .card-title {
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-group { margin-bottom: 12px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
     input, select {
-      width: 100%; padding: 10px; margin-bottom: 10px;
-      background: var(--input-bg); color: var(--text);
-      border: 1px solid var(--border); border-radius: 6px;
-      font-size: 0.95rem; font-weight: 600;
+      width: 100%;
+      padding: 10px 12px;
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
     }
-    .row { display: flex; gap: 8px; }
-    .row > div { flex: 1; }
-    button.primary {
-      width: 100%; padding: 12px; background: var(--accent); color: #fff;
-      border: none; border-radius: 8px; font-size: 0.95rem; font-weight: 700;
-      cursor: pointer; margin-top: 4px;
+    input:focus, select:focus { border-color: var(--accent); }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 0.5px;
     }
-    button.primary:active { background: var(--accent-dark); }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Output Box */
     .result-box {
-      background: var(--input-bg); border: 1px dashed var(--accent);
-      border-radius: 8px; padding: 12px; margin-top: 12px;
-      font-family: monospace; font-size: 0.95rem; line-height: 1.6;
+      margin-top: 14px;
+      background: var(--input-bg);
+      border: 1px dashed var(--accent);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.7;
       white-space: pre-wrap;
+      word-break: break-word;
     }
-    .note { font-size: 0.75rem; color: var(--muted); margin-top: 6px; }
+    .hidden { display: none !important; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--accent); font-weight: 700; }
+
+    /* Sample Buttons */
+    .sample-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .sample-btn {
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .sample-btn:hover { border-color: var(--accent); }
+
+    /* Lock Screen Overlay */
+    #authOverlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+    .auth-title { text-align: center; font-size: 18px; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+    .auth-sub { text-align: center; font-size: 12px; color: var(--muted); margin-bottom: 18px; }
+    .msg-err { color: var(--danger); font-size: 12px; margin-top: 8px; text-align: center; font-weight: 600; }
+    .msg-ok { color: var(--accent); font-size: 12px; margin-top: 8px; text-align: center; font-weight: 600; }
+
+    .user-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
   </style>
 </head>
 <body>
 
-<header>
-  <h1>GR CONVERSION TOOL</h1>
-  <button class="theme-btn" onclick="toggleTheme()">☀ Day / Night</button>
-</header>
+<!-- ==================== LOCK / LOGIN SCREEN ==================== -->
+<div id="authOverlay">
+  <div class="auth-card">
+    <div class="auth-title">🔒 GR CONVERSION TOOL</div>
+    <div class="auth-sub" id="authSubtitle">100% Offline • Zero-Internet Secure Vault</div>
 
-<div class="tabs">
-  <button class="tab active" onclick="openTab('tab1', this)">ESM ↔ DSM</button>
-  <button class="tab" onclick="openTab('tab2', this)">DSM ↔ Lat/Lon</button>
-  <button class="tab" onclick="openTab('tab3', this)">Settings</button>
+    <!-- Setup First Admin User -->
+    <div id="setupView" class="hidden">
+      <div class="form-group">
+        <label>Create Admin User ID / Name</label>
+        <input type="text" id="setupUser" placeholder="e.g. Admin / RHM" autocomplete="off" />
+      </div>
+      <div class="form-group">
+        <label>Set 4–6 Digit PIN</label>
+        <input type="password" id="setupPin" inputmode="numeric" maxlength="6" placeholder="****" />
+      </div>
+      <div class="form-group">
+        <label>Confirm PIN</label>
+        <input type="password" id="setupPin2" inputmode="numeric" maxlength="6" placeholder="****" />
+      </div>
+      <button class="btn-primary" onclick="createFirstUser()">CREATE SECURE ACCOUNT</button>
+    </div>
+
+    <!-- Login View -->
+    <div id="loginView" class="hidden">
+      <div class="form-group">
+        <label>Select User</label>
+        <select id="loginUserSelect"></select>
+      </div>
+      <div class="form-group">
+        <label>Enter PIN</label>
+        <input type="password" id="loginPin" inputmode="numeric" maxlength="6" placeholder="Enter PIN" onkeydown="if(event.key==='Enter') attemptLogin()" />
+      </div>
+      <button class="btn-primary" id="loginBtn" onclick="attemptLogin()">UNLOCK APP</button>
+    </div>
+
+    <div id="authMsg" class="msg-err"></div>
+  </div>
 </div>
 
-<div class="container">
+<!-- ==================== MAIN APP ==================== -->
+<div id="mainApp" class="hidden">
+  <div class="header">
+    <h1>GR CONVERSION TOOL</h1>
+    <div class="header-actions">
+      <button class="btn-sm" onclick="toggleTheme()">☀ Day/Night</button>
+      <button class="btn-sm btn-lock" onclick="lockApp()">🔒 Lock</button>
+    </div>
+  </div>
+  <div class="offline-bar" id="statusBar">🛡️ 100% OFFLINE • ZERO INTERNET • USER: —</div>
 
-  <!-- TAB 1: ESM <-> DSM GR -->
-  <div id="tab1" class="panel active">
-    <div class="card">
-      <h2>Everest (ESM) GR → DSM GR</h2>
-      <div class="row">
-        <div>
-          <label>Indian Grid Zone</label>
-          <select id="esmZone">
-            <option value="IA">Zone I-A</option>
-            <option value="IB">Zone I-B</option>
-            <option value="IIA" selected>Zone II-A</option>
-            <option value="IIB">Zone II-B</option>
-            <option value="IIIA">Zone III-A</option>
-            <option value="IIIB">Zone III-B</option>
-            <option value="IVA">Zone IV-A</option>
-            <option value="IVB">Zone IV-B</option>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('tabEsmDsm', this)">ESM ↔ DSM</button>
+    <button class="tab-btn" onclick="switchTab('tabLatLon', this)">DSM ↔ Lat/Lon</button>
+    <button class="tab-btn" onclick="switchTab('tabZones', this)">All-India Zones</button>
+    <button class="tab-btn" onclick="switchTab('tabSettings', this)">Settings & PIN</button>
+  </div>
+
+  <div class="container">
+
+    <!-- TAB 1: ESM <-> DSM -->
+    <div id="tabEsmDsm" class="tab-panel">
+      <div class="card">
+        <div class="card-title">Everest (ESM) GR → All-India DSM GR</div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Indian Grid (ESM) Zone</label>
+            <select id="esmZone">
+              <option value="0">Zone 0 (N. Kashmir)</option>
+              <option value="IA" selected>Zone I-A (Punjab / J&K / HP)</option>
+              <option value="IB">Zone I-B (Ladakh / Tibet)</option>
+              <option value="IIA">Zone II-A (Raj / Guj / MP / Mah)</option>
+              <option value="IIB">Zone II-B (UP / Bihar / NE)</option>
+              <option value="IIIA">Zone III-A (South India)</option>
+              <option value="IIIB">Zone III-B (East / Myanmar)</option>
+              <option value="IVA">Zone IV-A (Far South)</option>
+              <option value="IVB">Zone IV-B (SE Islands)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Target DSM Zone</label>
+            <select id="targetDsmZone">
+              <option value="AUTO" selected>Auto-Detect (Recommended)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>ESM Full Easting (m)</label>
+            <input type="number" id="esmE" value="3373119" />
+          </div>
+          <div class="form-group">
+            <label>ESM Full Northing (m)</label>
+            <input type="number" id="esmN" value="761646" />
+          </div>
+        </div>
+        <button class="btn-primary" onclick="convertEsmToDsm()">CONVERT TO DSM</button>
+        <div id="outEsmToDsm" class="result-box hidden"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">All-India DSM GR → Everest (ESM) GR</div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Source DSM Zone</label>
+            <select id="srcDsmZone"></select>
+          </div>
+          <div class="form-group">
+            <label>Target ESM Zone</label>
+            <select id="targetEsmZone">
+              <option value="IA" selected>Zone I-A</option>
+              <option value="0">Zone 0</option>
+              <option value="IB">Zone I-B</option>
+              <option value="IIA">Zone II-A</option>
+              <option value="IIB">Zone II-B</option>
+              <option value="IIIA">Zone III-A</option>
+              <option value="IIIB">Zone III-B</option>
+              <option value="IVA">Zone IV-A</option>
+              <option value="IVB">Zone IV-B</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>DSM Full Easting (m)</label>
+            <input type="number" id="dsmE" placeholder="e.g. 748584" />
+          </div>
+          <div class="form-group">
+            <label>DSM Full Northing (m)</label>
+            <input type="number" id="dsmN" placeholder="e.g. 274266" />
+          </div>
+        </div>
+        <button class="btn-primary" onclick="convertDsmToEsm()">CONVERT TO EVEREST (ESM)</button>
+        <div id="outDsmToEsm" class="result-box hidden"></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: DSM <-> LAT/LON -->
+    <div id="tabLatLon" class="tab-panel hidden">
+      <div class="card">
+        <div class="card-title">WGS-84 Lat / Lon → DSM GR</div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Latitude (Decimal Deg)</label>
+            <input type="number" step="any" id="inLat" value="30.9444" />
+          </div>
+          <div class="form-group">
+            <label>Longitude (Decimal Deg)</label>
+            <input type="number" step="any" id="inLon" value="74.6018" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>DSM Zone</label>
+          <select id="llDsmZone">
+            <option value="AUTO" selected>Auto-Detect</option>
           </select>
         </div>
-        <div>
-          <label>Full Easting (m)</label>
-          <input type="number" id="esmE" placeholder="e.g. 2518653" />
-        </div>
+        <button class="btn-primary" onclick="convertLatLonToDsm()">CONVERT TO DSM</button>
+        <div id="outLLToDsm" class="result-box hidden"></div>
       </div>
-      <label>Full Northing (m)</label>
-      <input type="number" id="esmN" placeholder="e.g. 1118653" />
-      <button class="primary" onclick="convertEsmToDsm()">CONVERT TO DSM (UTM)</button>
-      <div id="resEsmToDsm" class="result-box" style="display:none;"></div>
+
+      <div class="card">
+        <div class="card-title">DSM GR → WGS-84 Lat / Lon</div>
+        <div class="form-group">
+          <label>DSM Zone</label>
+          <select id="dsmToLLZone"></select>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>DSM Easting (m)</label>
+            <input type="number" id="dsmLLE" value="748584" />
+          </div>
+          <div class="form-group">
+            <label>DSM Northing (m)</label>
+            <input type="number" id="dsmLLN" value="274266" />
+          </div>
+        </div>
+        <button class="btn-primary" onclick="convertDsmToLatLon()">CONVERT TO LAT / LON</button>
+        <div id="outDsmToLL" class="result-box hidden"></div>
+      </div>
     </div>
 
-    <div class="card">
-      <h2>DSM (UTM) GR → Everest (ESM) GR</h2>
-      <div class="row">
-        <div>
-          <label>UTM Zone (41–47)</label>
-          <input type="number" id="dsmZoneIn" value="43" />
-        </div>
-        <div>
-          <label>Full Easting (m)</label>
-          <input type="number" id="dsmEIn" placeholder="e.g. 532370" />
+    <!-- TAB 3: ALL-INDIA ZONES & SAMPLES -->
+    <div id="tabZones" class="tab-panel hidden">
+      <div class="card">
+        <div class="card-title">1-Tap All-India Sample Tester</div>
+        <div class="sample-grid">
+          <button class="sample-btn" onclick="loadSample('IA', 3373119, 761646)"><b>Punjab (Firozpur)</b><br/>Zone I-A → DSM 5D</button>
+          <button class="sample-btn" onclick="loadSample('IIA', 2250000, 1100000)"><b>Rajasthan (Jodhpur)</b><br/>Zone II-A → DSM 5E</button>
+          <button class="sample-btn" onclick="loadSample('IIA', 2180000, 520000)"><b>Maharashtra (Pune)</b><br/>Zone II-A → DSM 5F</button>
+          <button class="sample-btn" onclick="loadSample('IIA', 2743196, 820000)"><b>MP (Bhopal)</b><br/>Zone II-A → DSM 6E</button>
+          <button class="sample-btn" onclick="loadSample('IIB', 3100000, 1050000)"><b>Assam / NE</b><br/>Zone II-B → DSM 7E</button>
+          <button class="sample-btn" onclick="loadSample('IIIA', 2480000, 460000)"><b>Bengaluru (South)</b><br/>Zone III-A → DSM 6G</button>
         </div>
       </div>
-      <label>Full Northing (m)</label>
-      <input type="number" id="dsmNIn" placeholder="e.g. 3640900" />
-      <button class="primary" onclick="convertDsmToEsm()">CONVERT TO EVEREST (ESM)</button>
-      <div id="resDsmToEsm" class="result-box" style="display:none;"></div>
+
+      <div class="card">
+        <div class="card-title">All 18 DSM Grid Zone Parameters (WGS-84 LCC 2SP)</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Zone</th>
+                <th>Lon Origin</th>
+                <th>Lat Origin</th>
+                <th>SP 1</th>
+                <th>SP 2</th>
+              </tr>
+            </thead>
+            <tbody id="zoneTableBody"></tbody>
+          </table>
+        </div>
+      </div>
     </div>
+
+    <!-- TAB 4: SETTINGS & SECURITY -->
+    <div id="tabSettings" class="tab-panel hidden">
+      <div class="card">
+        <div class="card-title">Datum Shift (Everest 1956 → WGS-84)</div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>dX (meters)</label>
+            <input type="number" step="any" id="setDx" value="295" />
+          </div>
+          <div class="form-group">
+            <label>dY (meters)</label>
+            <input type="number" step="any" id="setDy" value="736" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>dZ (meters)</label>
+            <input type="number" step="any" id="setDz" value="257" />
+          </div>
+          <div class="form-group">
+            <label>Auto-Lock Timer (Minutes)</label>
+            <input type="number" id="setLockMin" min="1" max="60" value="2" />
+          </div>
+        </div>
+        <button class="btn-primary" onclick="saveSettings()">SAVE PARAMETERS</button>
+        <div id="setMsg" class="msg-ok"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Multi-User PIN Management</div>
+        <div id="userList"></div>
+        <hr style="border:0; border-top:1px solid var(--border); margin:14px 0;" />
+        <div class="grid-2">
+          <div class="form-group">
+            <label>New User ID / Name</label>
+            <input type="text" id="newUserName" placeholder="e.g. GPO / JCO" autocomplete="off" />
+          </div>
+          <div class="form-group">
+            <label>4–6 Digit PIN</label>
+            <input type="password" id="newUserPin" inputmode="numeric" maxlength="6" placeholder="****" />
+          </div>
+        </div>
+        <button class="btn-primary" onclick="addNewUser()">+ ADD USER</button>
+        <div id="userMsg" class="msg-ok"></div>
+      </div>
+    </div>
+
   </div>
-
-  <!-- TAB 2: DSM GR <-> LONG / LAT -->
-  <div id="tab2" class="panel">
-    <div class="card">
-      <h2>DSM (UTM) GR → Long / Lat (WGS-84)</h2>
-      <div class="row">
-        <div>
-          <label>UTM Zone</label>
-          <input type="number" id="llZone" value="43" />
-        </div>
-        <div>
-          <label>Easting (m)</label>
-          <input type="number" id="llE" placeholder="e.g. 512345" />
-        </div>
-      </div>
-      <label>Northing (m)</label>
-      <input type="number" id="llN" placeholder="e.g. 3641234" />
-      <button class="primary" onclick="dsmToLatLon()">GET LONG / LAT</button>
-      <div id="resDsmToLL" class="result-box" style="display:none;"></div>
-    </div>
-
-    <div class="card">
-      <h2>DSM Long / Lat (DD:MM:SS) → DSM GR</h2>
-      <label>Latitude (DD : MM : SS.SSS) N</label>
-      <div class="row">
-        <div><input type="number" id="latD" placeholder="DD" /></div>
-        <div><input type="number" id="latM" placeholder="MM" /></div>
-        <div><input type="number" step="any" id="latS" placeholder="SS.SSS" /></div>
-      </div>
-      <label>Longitude (DD : MM : SS.SSS) E</label>
-      <div class="row">
-        <div><input type="number" id="lonD" placeholder="DD" /></div>
-        <div><input type="number" id="lonM" placeholder="MM" /></div>
-        <div><input type="number" step="any" id="lonS" placeholder="SS.SSS" /></div>
-      </div>
-      <button class="primary" onclick="latLonToDsm()">GET DSM GR</button>
-      <div id="resLLToDsm" class="result-box" style="display:none;"></div>
-    </div>
-  </div>
-
-  <!-- TAB 3: SETTINGS (3-PARAM SHIFT) -->
-  <div id="tab3" class="panel">
-    <div class="card">
-      <h2>Datum Shift (Everest 1956 → WGS-84)</h2>
-      <p class="note">Standard 3-Parameter Molodensky shifts (in meters). You can adjust these for local accuracy.</p>
-      <label>dX (meters)</label>
-      <input type="number" step="any" id="dx" value="295" />
-      <label>dY (meters)</label>
-      <input type="number" step="any" id="dy" value="736" />
-      <label>dZ (meters)</label>
-      <input type="number" step="any" id="dz" value="257" />
-      <button class="primary" onclick="saveShift()">SAVE PARAMETERS</button>
-      <div id="shiftMsg" class="note" style="color:var(--accent); font-weight:700;"></div>
-    </div>
-  </div>
-
 </div>
 
 <script>
-  // --- UI Helpers ---
-  function toggleTheme() { document.body.classList.toggle('day-mode'); }
-  function openTab(id, btn) {
-    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    document.getElementById(id).classList.add('active');
-    btn.classList.add('active');
-  }
+/* =========================================================================
+   1. ELLIPSOID & PROJECTION PARAMETERS (ALL-INDIA 18 DSM + 9 ESM ZONES)
+   ========================================================================= */
+const WGS84 = { a: 6378137.0, f: 1 / 298.257223563 };
+const EVEREST56 = { a: 6377301.243, f: 1 / 300.8017 };
 
-  // --- Ellipsoids ---
-  const WGS84 = { a: 6378137.0, f: 1 / 298.257223563 };
-  const EV56  = { a: 6377301.243, f: 1 / 300.8017 };
+function dms(d, m, s) { return d + m / 60 + s / 3600; }
 
-  // Indian Grid Zones (LCC 1SP - Standard Parameters)
-  const INDIAN_ZONES = {
-    IA:   { lat0: 32.5, lon0: 68.0, k0: 0.99878641, fe: 2743195.5, fn: 914398.5 },
-    IB:   { lat0: 32.5, lon0: 90.0, k0: 0.99878641, fe: 2743195.5, fn: 914398.5 },
-    IIA:  { lat0: 26.0, lon0: 74.0, k0: 0.99878641, fe: 2743195.5, fn: 914398.5 },
-    IIB:  { lat0: 26.0, lon0: 90.0, k0: 0.99878641, fe: 2743195.5, fn: 914398.5 },
-    IIIA: { lat0: 19.0, lon0: 80.0, k0: 0.99878641, fe: 2743195.5, fn: 914398.5 },
-    IIIB: { lat0: 19.0, lon0: 100.0, k0: 0.99878641, fe: 2743195.5, fn: 914398.5 },
-    IVA:  { lat0: 12.0, lon0: 80.0, k0: 0.99878641, fe: 2743195.5, fn: 914398.5 },
-    IVB:  { lat0: 12.0, lon0: 100.0, k0: 0.99878641, fe: 2743195.5, fn: 914398.5 }
+// All 18 DSM Zones (WGS-84 Lambert Conformal Conic 2SP, FE=500000, FN=500000)
+const DSM_ZONES = [
+  { id: "5C", lon0: 72, lat0: dms(39,0,39.60), sp1: dms(36,51,26), sp2: dms(41,8,34), latMin: 36, latMax: 42, lonMin: 68, lonMax: 76 },
+  { id: "5D", lon0: 72, lat0: dms(33,0,31.84), sp1: dms(30,51,26), sp2: dms(35,8,34), latMin: 30, latMax: 36, lonMin: 68, lonMax: 76 },
+  { id: "5E", lon0: 72, lat0: dms(27,0,25.04), sp1: dms(24,51,26), sp2: dms(29,8,34), latMin: 24, latMax: 30, lonMin: 68, lonMax: 76 },
+  { id: "5F", lon0: 72, lat0: dms(21,0,18.90), sp1: dms(18,51,26), sp2: dms(23,8,34), latMin: 18, latMax: 24, lonMin: 68, lonMax: 76 },
+  { id: "5G", lon0: 72, lat0: dms(15,0,13.21), sp1: dms(12,51,26), sp2: dms(17,8,34), latMin: 12, latMax: 18, lonMin: 68, lonMax: 76 },
+  { id: "5H", lon0: 72, lat0: dms(9,0,7.82),   sp1: dms(6,51,26),  sp2: dms(11,8,34), latMin: 6,  latMax: 12, lonMin: 68, lonMax: 76 },
+
+  { id: "6C", lon0: 80, lat0: dms(39,0,39.60), sp1: dms(36,51,26), sp2: dms(41,8,34), latMin: 36, latMax: 42, lonMin: 76, lonMax: 84 },
+  { id: "6D", lon0: 80, lat0: dms(33,0,31.84), sp1: dms(30,51,26), sp2: dms(35,8,34), latMin: 30, latMax: 36, lonMin: 76, lonMax: 84 },
+  { id: "6E", lon0: 80, lat0: dms(27,0,25.04), sp1: dms(24,51,26), sp2: dms(29,8,34), latMin: 24, latMax: 30, lonMin: 76, lonMax: 84 },
+  { id: "6F", lon0: 80, lat0: dms(21,0,18.90), sp1: dms(18,51,26), sp2: dms(23,8,34), latMin: 18, latMax: 24, lonMin: 76, lonMax: 84 },
+  { id: "6G", lon0: 80, lat0: dms(15,0,13.21), sp1: dms(12,51,26), sp2: dms(17,8,34), latMin: 12, latMax: 18, lonMin: 76, lonMax: 84 },
+  { id: "6H", lon0: 80, lat0: dms(9,0,7.82),   sp1: dms(6,51,26),  sp2: dms(11,8,34), latMin: 6,  latMax: 12, lonMin: 76, lonMax: 84 },
+
+  { id: "7E", lon0: 88, lat0: dms(27,0,25.04), sp1: dms(24,51,26), sp2: dms(29,8,34), latMin: 24, latMax: 30, lonMin: 84, lonMax: 92 },
+  { id: "7F", lon0: 88, lat0: dms(21,0,18.90), sp1: dms(18,51,26), sp2: dms(23,8,34), latMin: 18, latMax: 24, lonMin: 84, lonMax: 92 },
+
+  { id: "8E", lon0: 96, lat0: dms(27,0,25.04), sp1: dms(24,51,26), sp2: dms(29,8,34), latMin: 24, latMax: 30, lonMin: 92, lonMax: 100 },
+  { id: "8F", lon0: 96, lat0: dms(21,0,18.90), sp1: dms(18,51,26), sp2: dms(23,8,34), latMin: 18, latMax: 24, lonMin: 92, lonMax: 100 },
+  { id: "8G", lon0: 96, lat0: dms(15,0,13.21), sp1: dms(12,51,26), sp2: dms(17,8,34), latMin: 12, latMax: 18, lonMin: 92, lonMax: 100 },
+  { id: "8H", lon0: 96, lat0: dms(9,0,7.82),   sp1: dms(6,51,26),  sp2: dms(11,8,34), latMin: 6,  latMax: 12, lonMin: 92, lonMax: 100 }
+];
+
+// All 9 Indian Grid (ESM) Zones (Everest 1956 LCC 1SP, meters)
+const ESM_ZONES = {
+  "0":    { lat0: 39.5, lon0: 68.0, k0: 0.99846154, fe: 2153866.4, fn: 2368292.9 },
+  "IA":   { lat0: 32.5, lon0: 68.0, k0: 0.99878641, fe: 2743196.4, fn: 914398.8 },
+  "IB":   { lat0: 32.5, lon0: 90.0, k0: 0.99878641, fe: 2743196.4, fn: 914398.8 },
+  "IIA":  { lat0: 26.0, lon0: 74.0, k0: 0.99878641, fe: 2743196.4, fn: 914398.8 },
+  "IIB":  { lat0: 26.0, lon0: 90.0, k0: 0.99878641, fe: 2743196.4, fn: 914398.8 },
+  "IIIA": { lat0: 19.0, lon0: 80.0, k0: 0.99878641, fe: 2743196.4, fn: 914398.8 },
+  "IIIB": { lat0: 19.0, lon0: 100.0,k0: 0.99878641, fe: 2743196.4, fn: 914398.8 },
+  "IVA":  { lat0: 12.0, lon0: 80.0, k0: 0.99878641, fe: 2743196.4, fn: 914398.8 },
+  "IVB":  { lat0: 12.0, lon0: 104.0,k0: 0.99878641, fe: 2743196.4, fn: 914398.8 }
+};
+
+/* =========================================================================
+   2. GEODETIC MATH (LCC 1SP, LCC 2SP, MOLODENSKY DATUM SHIFT)
+   ========================================================================= */
+const RAD = Math.PI / 180;
+const DEG = 180 / Math.PI;
+
+function getParams() {
+  const s = JSON.parse(localStorage.getItem("gr_settings") || "{}");
+  return {
+    dx: s.dx !== undefined ? Number(s.dx) : 295,
+    dy: s.dy !== undefined ? Number(s.dy) : 736,
+    dz: s.dz !== undefined ? Number(s.dz) : 257,
+    lockMin: s.lockMin !== undefined ? Number(s.lockMin) : 2
   };
+}
 
-  const D2R = Math.PI / 180;
-  const R2D = 180 / Math.PI;
+// Molodensky 3-Parameter Datum Shift (Standard)
+function molodensky(latDeg, lonDeg, fromEll, toEll, dx, dy, dz) {
+  const phi = latDeg * RAD, lam = lonDeg * RAD;
+  const da = toEll.a - fromEll.a;
+  const df = toEll.f - fromEll.f;
+  const e2 = 2 * fromEll.f - fromEll.f * fromEll.f;
+  const bda = 1 - fromEll.f;
+  const sinP = Math.sin(phi), cosP = Math.cos(phi);
+  const sinL = Math.sin(lam), cosL = Math.cos(lam);
+  const rn = fromEll.a / Math.sqrt(1 - e2 * sinP * sinP);
+  const rm = fromEll.a * (1 - e2) / Math.pow(1 - e2 * sinP * sinP, 1.5);
 
-  function getShift() {
-    return {
-      dx: parseFloat(document.getElementById('dx').value) || 295,
-      dy: parseFloat(document.getElementById('dy').value) || 736,
-      dz: parseFloat(document.getElementById('dz').value) || 257
-    };
+  const dPhi = (
+    -dx * sinP * cosL - dy * sinP * sinL + dz * cosP
+    + da * (rn * e2 * sinP * cosP) / fromEll.a
+    + df * (rm / bda + rn * bda) * sinP * cosP
+  ) / rm;
+
+  const dLam = (-dx * sinL + dy * cosL) / (rn * cosP);
+  return { lat: (phi + dPhi) * DEG, lon: (lam + dLam) * DEG };
+}
+
+// LCC 1SP Forward (Everest Lat/Lon -> ESM E/N)
+function lcc1spForward(latDeg, lonDeg, z, ell) {
+  const e = Math.sqrt(2 * ell.f - ell.f * ell.f);
+  const phi0 = z.lat0 * RAD, lam0 = z.lon0 * RAD;
+  const phi = latDeg * RAD, lam = lonDeg * RAD;
+
+  const m0 = Math.cos(phi0) / Math.sqrt(1 - e * e * Math.sin(phi0) ** 2);
+  const t0 = Math.tan(Math.PI / 4 - phi0 / 2) / Math.pow((1 - e * Math.sin(phi0)) / (1 + e * Math.sin(phi0)), e / 2);
+  const t  = Math.tan(Math.PI / 4 - phi / 2)  / Math.pow((1 - e * Math.sin(phi))  / (1 + e * Math.sin(phi)),  e / 2);
+
+  const n = Math.sin(phi0);
+  const F = m0 / (n * Math.pow(t0, n));
+  const rho0 = ell.a * F * Math.pow(t0, n) * z.k0;
+  const rho  = ell.a * F * Math.pow(t, n)  * z.k0;
+  const theta = n * (lam - lam0);
+
+  return {
+    E: z.fe + rho * Math.sin(theta),
+    N: z.fn + rho0 - rho * Math.cos(theta)
+  };
+}
+
+// LCC 1SP Inverse (ESM E/N -> Everest Lat/Lon)
+function lcc1spInverse(E, N, z, ell) {
+  const e = Math.sqrt(2 * ell.f - ell.f * ell.f);
+  const phi0 = z.lat0 * RAD, lam0 = z.lon0 * RAD;
+  const m0 = Math.cos(phi0) / Math.sqrt(1 - e * e * Math.sin(phi0) ** 2);
+  const t0 = Math.tan(Math.PI / 4 - phi0 / 2) / Math.pow((1 - e * Math.sin(phi0)) / (1 + e * Math.sin(phi0)), e / 2);
+
+  const n = Math.sin(phi0);
+  const F = m0 / (n * Math.pow(t0, n));
+  const rho0 = ell.a * F * Math.pow(t0, n) * z.k0;
+
+  const dE = E - z.fe;
+  const dN = rho0 - (N - z.fn);
+  const rho = Math.sign(n) * Math.sqrt(dE * dE + dN * dN);
+  const theta = Math.atan2(dE, dN);
+  const t = Math.pow(rho / (ell.a * F * z.k0), 1 / n);
+
+  let phi = Math.PI / 2 - 2 * Math.atan(t);
+  for (let i = 0; i < 8; i++) {
+    phi = Math.PI / 2 - 2 * Math.atan(t * Math.pow((1 - e * Math.sin(phi)) / (1 + e * Math.sin(phi)), e / 2));
   }
-  function saveShift() {
-    localStorage.setItem('gr_shift', JSON.stringify(getShift()));
-    document.getElementById('shiftMsg').innerText = 'Saved locally (Offline).';
+  const lam = theta / n + lam0;
+  return { lat: phi * DEG, lon: lam * DEG };
+}
+
+// LCC 2SP Forward (WGS-84 Lat/Lon -> DSM E/N)
+function lcc2spForward(latDeg, lonDeg, z, ell) {
+  const e = Math.sqrt(2 * ell.f - ell.f * ell.f);
+  const phi0 = z.lat0 * RAD, lam0 = z.lon0 * RAD;
+  const phi1 = z.sp1 * RAD, phi2 = z.sp2 * RAD;
+  const phi = latDeg * RAD, lam = lonDeg * RAD;
+
+  const m = p => Math.cos(p) / Math.sqrt(1 - e * e * Math.sin(p) ** 2);
+  const t = p => Math.tan(Math.PI / 4 - p / 2) / Math.pow((1 - e * Math.sin(p)) / (1 + e * Math.sin(p)), e / 2);
+
+  const n = (Math.log(m(phi1)) - Math.log(m(phi2))) / (Math.log(t(phi1)) - Math.log(t(phi2)));
+  const F = m(phi1) / (n * Math.pow(t(phi1), n));
+  const rho0 = ell.a * F * Math.pow(t(phi0), n);
+  const rho  = ell.a * F * Math.pow(t(phi), n);
+  const theta = n * (lam - lam0);
+
+  return {
+    E: 500000 + rho * Math.sin(theta),
+    N: 500000 + rho0 - rho * Math.cos(theta)
+  };
+}
+
+// LCC 2SP Inverse (DSM E/N -> WGS-84 Lat/Lon)
+function lcc2spInverse(E, N, z, ell) {
+  const e = Math.sqrt(2 * ell.f - ell.f * ell.f);
+  const phi0 = z.lat0 * RAD, lam0 = z.lon0 * RAD;
+  const phi1 = z.sp1 * RAD, phi2 = z.sp2 * RAD;
+
+  const m = p => Math.cos(p) / Math.sqrt(1 - e * e * Math.sin(p) ** 2);
+  const tFn = p => Math.tan(Math.PI / 4 - p / 2) / Math.pow((1 - e * Math.sin(p)) / (1 + e * Math.sin(p)), e / 2);
+
+  const n = (Math.log(m(phi1)) - Math.log(m(phi2))) / (Math.log(tFn(phi1)) - Math.log(tFn(phi2)));
+  const F = m(phi1) / (n * Math.pow(tFn(phi1), n));
+  const rho0 = ell.a * F * Math.pow(tFn(phi0), n);
+
+  const dE = E - 500000;
+  const dN = rho0 - (N - 500000);
+  const rho = Math.sign(n) * Math.sqrt(dE * dE + dN * dN);
+  const theta = Math.atan2(dE, dN);
+  const t = Math.pow(rho / (ell.a * F), 1 / n);
+
+  let phi = Math.PI / 2 - 2 * Math.atan(t);
+  for (let i = 0; i < 8; i++) {
+    phi = Math.PI / 2 - 2 * Math.atan(t * Math.pow((1 - e * Math.sin(phi)) / (1 + e * Math.sin(phi)), e / 2));
   }
-  (function loadShift() {
-    const s = localStorage.getItem('gr_shift');
-    if (s) {
-      const o = JSON.parse(s);
-      document.getElementById('dx').value = o.dx;
-      document.getElementById('dy').value = o.dy;
-      document.getElementById('dz').value = o.dz;
+  const lam = theta / n + lam0;
+  return { lat: phi * DEG, lon: lam * DEG };
+}
+
+function autoDetectDsm(lat, lon) {
+  for (const z of DSM_ZONES) {
+    if (lat >= z.latMin && lat < z.latMax && lon >= z.lonMin && lon < z.lonMax) return z;
+  }
+  // Fallback nearest
+  let best = DSM_ZONES[1], minD = 1e9;
+  for (const z of DSM_ZONES) {
+    const d = Math.hypot(lat - z.lat0, lon - z.lon0);
+    if (d < minD) { minD = d; best = z; }
+  }
+  return best;
+}
+
+function fmtGR(E, N, figs) {
+  const eStr = Math.floor(Math.abs(E) % 100000).toString().padStart(5, "0");
+  const nStr = Math.floor(Math.abs(N) % 100000).toString().padStart(5, "0");
+  const k = figs / 2;
+  return `${eStr.slice(0, k)} ${nStr.slice(0, k)}`;
+}
+
+function toDMS(deg, isLat) {
+  const dir = isLat ? (deg >= 0 ? "N" : "S") : (deg >= 0 ? "E" : "W");
+  const a = Math.abs(deg);
+  const d = Math.floor(a);
+  const m = Math.floor((a - d) * 60);
+  const s = ((a - d - m / 60) * 3600).toFixed(2);
+  return `${d}° ${m}' ${s}" ${dir}`;
+}
+
+/* =========================================================================
+   3. CONVERSION HANDLERS
+   ========================================================================= */
+function convertEsmToDsm() {
+  const zKey = document.getElementById("esmZone").value;
+  const E = parseFloat(document.getElementById("esmE").value);
+  const N = parseFloat(document.getElementById("esmN").value);
+  if (isNaN(E) || isNaN(N)) return alert("Please enter valid ESM Easting and Northing.");
+
+  const evLL = lcc1spInverse(E, N, ESM_ZONES[zKey], EVEREST56);
+  const p = getParams();
+  const wgsLL = molodensky(evLL.lat, evLL.lon, EVEREST56, WGS84, p.dx, p.dy, p.dz);
+
+  const sel = document.getElementById("targetDsmZone").value;
+  const dsmZ = sel === "AUTO" ? autoDetectDsm(wgsLL.lat, wgsLL.lon) : DSM_ZONES.find(x => x.id === sel);
+  const dsm = lcc2spForward(wgsLL.lat, wgsLL.lon, dsmZ, WGS84);
+
+  const out = document.getElementById("outEsmToDsm");
+  out.textContent =
+`DSM Zone     : ${dsmZ.id} (Lon ${dsmZ.lon0}°E)
+Full Easting : ${dsm.E.toFixed(1)} m
+Full Northing: ${dsm.N.toFixed(1)} m
+6-Fig GR     : ${fmtGR(dsm.E, dsm.N, 6)}
+8-Fig GR     : ${fmtGR(dsm.E, dsm.N, 8)}
+10-Fig GR    : ${fmtGR(dsm.E, dsm.N, 10)}
+WGS-84 Lat   : ${toDMS(wgsLL.lat, true)} (${wgsLL.lat.toFixed(6)}°)
+WGS-84 Lon   : ${toDMS(wgsLL.lon, false)} (${wgsLL.lon.toFixed(6)}°)`;
+  out.classList.remove("hidden");
+}
+
+function convertDsmToEsm() {
+  const zId = document.getElementById("srcDsmZone").value;
+  const tEsm = document.getElementById("targetEsmZone").value;
+  const E = parseFloat(document.getElementById("dsmE").value);
+  const N = parseFloat(document.getElementById("dsmN").value);
+  if (isNaN(E) || isNaN(N)) return alert("Please enter valid DSM Easting and Northing.");
+
+  const dsmZ = DSM_ZONES.find(x => x.id === zId);
+  const wgsLL = lcc2spInverse(E, N, dsmZ, WGS84);
+  const p = getParams();
+  const evLL = molodensky(wgsLL.lat, wgsLL.lon, WGS84, EVEREST56, -p.dx, -p.dy, -p.dz);
+  const esm = lcc1spForward(evLL.lat, evLL.lon, ESM_ZONES[tEsm], EVEREST56);
+
+  const out = document.getElementById("outDsmToEsm");
+  out.textContent =
+`ESM Zone     : Zone ${tEsm}
+Full Easting : ${esm.E.toFixed(1)} m
+Full Northing: ${esm.N.toFixed(1)} m
+6-Fig GR     : ${fmtGR(esm.E, esm.N, 6)}
+8-Fig GR     : ${fmtGR(esm.E, esm.N, 8)}
+10-Fig GR    : ${fmtGR(esm.E, esm.N, 10)}
+WGS-84 Lat   : ${toDMS(wgsLL.lat, true)}
+WGS-84 Lon   : ${toDMS(wgsLL.lon, false)}`;
+  out.classList.remove("hidden");
+}
+
+function convertLatLonToDsm() {
+  const lat = parseFloat(document.getElementById("inLat").value);
+  const lon = parseFloat(document.getElementById("inLon").value);
+  if (isNaN(lat) || isNaN(lon)) return alert("Enter valid Lat/Lon.");
+
+  const sel = document.getElementById("llDsmZone").value;
+  const dsmZ = sel === "AUTO" ? autoDetectDsm(lat, lon) : DSM_ZONES.find(x => x.id === sel);
+  const dsm = lcc2spForward(lat, lon, dsmZ, WGS84);
+
+  const out = document.getElementById("outLLToDsm");
+  out.textContent =
+`DSM Zone     : ${dsmZ.id}
+Full Easting : ${dsm.E.toFixed(1)} m
+Full Northing: ${dsm.N.toFixed(1)} m
+6-Fig GR     : ${fmtGR(dsm.E, dsm.N, 6)}
+8-Fig GR     : ${fmtGR(dsm.E, dsm.N, 8)}
+10-Fig GR    : ${fmtGR(dsm.E, dsm.N, 10)}`;
+  out.classList.remove("hidden");
+}
+
+function convertDsmToLatLon() {
+  const zId = document.getElementById("dsmToLLZone").value;
+  const E = parseFloat(document.getElementById("dsmLLE").value);
+  const N = parseFloat(document.getElementById("dsmLLN").value);
+  if (isNaN(E) || isNaN(N)) return alert("Enter valid DSM E/N.");
+
+  const dsmZ = DSM_ZONES.find(x => x.id === zId);
+  const ll = lcc2spInverse(E, N, dsmZ, WGS84);
+
+  const out = document.getElementById("outDsmToLL");
+  out.textContent =
+`WGS-84 Lat (DMS) : ${toDMS(ll.lat, true)}
+WGS-84 Lon (DMS) : ${toDMS(ll.lon, false)}
+Decimal Lat      : ${ll.lat.toFixed(6)}°
+Decimal Lon      : ${ll.lon.toFixed(6)}°`;
+  out.classList.remove("hidden");
+}
+
+function loadSample(zone, e, n) {
+  document.getElementById("esmZone").value = zone;
+  document.getElementById("targetDsmZone").value = "AUTO";
+  document.getElementById("esmE").value = e;
+  document.getElementById("esmN").value = n;
+  switchTab("tabEsmDsm", document.querySelector(".tab-btn"));
+  convertEsmToDsm();
+}
+
+/* =========================================================================
+   4. SECURITY: SALTED SHA-256 PIN, MULTI-USER, AUTO-LOCK, BRUTE-FORCE GUARD
+   ========================================================================= */
+let currentUser = null;
+let failedAttempts = 0;
+let lockoutUntil = 0;
+let inactivityTimer = null;
+
+async function sha256(str) {
+  if (window.crypto && window.crypto.subtle) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+  // Fallback pure-JS hash if opened over non-secure file:// context
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return ("00000000" + (h >>> 0).toString(16)).slice(-8);
+}
+
+function getUsers() {
+  return JSON.parse(localStorage.getItem("gr_secure_users") || "[]");
+}
+function saveUsers(users) {
+  localStorage.setItem("gr_secure_users", JSON.stringify(users));
+}
+
+function initAuth() {
+  const users = getUsers();
+  const setupView = document.getElementById("setupView");
+  const loginView = document.getElementById("loginView");
+  document.getElementById("authMsg").textContent = "";
+
+  if (users.length === 0) {
+    setupView.classList.remove("hidden");
+    loginView.classList.add("hidden");
+    document.getElementById("authSubtitle").textContent = "First-Time Setup: Create Admin PIN";
+  } else {
+    setupView.classList.add("hidden");
+    loginView.classList.remove("hidden");
+    document.getElementById("authSubtitle").textContent = "100% Offline • Enter PIN to Unlock";
+    const sel = document.getElementById("loginUserSelect");
+    sel.innerHTML = users.map(u => `<option value="${u.name}">${u.name}</option>`).join("");
+    document.getElementById("loginPin").value = "";
+  }
+}
+
+async function createFirstUser() {
+  const name = document.getElementById("setupUser").value.trim();
+  const pin = document.getElementById("setupPin").value.trim();
+  const pin2 = document.getElementById("setupPin2").value.trim();
+  const msg = document.getElementById("authMsg");
+
+  if (!name) return msg.textContent = "Please enter User ID / Name.";
+  if (!/^\d{4,6}$/.test(pin)) return msg.textContent = "PIN must be 4 to 6 digits.";
+  if (pin !== pin2) return msg.textContent = "PINs do not match.";
+
+  const salt = Math.random().toString(36).slice(2) + Date.now();
+  const hash = await sha256(salt + ":" + pin);
+  saveUsers([{ name, salt, hash }]);
+  unlockApp(name);
+}
+
+async function attemptLogin() {
+  const msg = document.getElementById("authMsg");
+  if (Date.now() < lockoutUntil) {
+    const rem = Math.ceil((lockoutUntil - Date.now()) / 1000);
+    return msg.textContent = `Too many wrong PINs. Wait ${rem}s.`;
+  }
+
+  const name = document.getElementById("loginUserSelect").value;
+  const pin = document.getElementById("loginPin").value.trim();
+  const user = getUsers().find(u => u.name === name);
+  if (!user) return;
+
+  const hash = await sha256(user.salt + ":" + pin);
+  if (hash === user.hash) {
+    failedAttempts = 0;
+    unlockApp(user.name);
+  } else {
+    failedAttempts++;
+    if (failedAttempts >= 5) {
+      lockoutUntil = Date.now() + 30000;
+      failedAttempts = 0;
+      msg.textContent = "5 wrong attempts! Locked for 30 seconds.";
+    } else {
+      msg.textContent = `Invalid PIN (${failedAttempts}/5 attempts).`;
     }
-  })();
-
-  // --- Geocentric 3-Param Datum Shift ---
-  function shiftDatum(latDeg, lonDeg, fromEll, toEll, dx, dy, dz) {
-    const lat = latDeg * D2R, lon = lonDeg * D2R;
-    const e2_1 = 2 * fromEll.f - fromEll.f * fromEll.f;
-    const v1 = fromEll.a / Math.sqrt(1 - e2_1 * Math.sin(lat) * Math.sin(lat));
-    const X = v1 * Math.cos(lat) * Math.cos(lon) + dx;
-    const Y = v1 * Math.cos(lat) * Math.sin(lon) + dy;
-    const Z = (v1 * (1 - e2_1)) * Math.sin(lat) + dz;
-
-    const e2_2 = 2 * toEll.f - toEll.f * toEll.f;
-    const p = Math.sqrt(X * X + Y * Y);
-    let lat2 = Math.atan2(Z, p * (1 - e2_2));
-    for (let i = 0; i < 6; i++) {
-      const v2 = toEll.a / Math.sqrt(1 - e2_2 * Math.sin(lat2) * Math.sin(lat2));
-      lat2 = Math.atan2(Z + e2_2 * v2 * Math.sin(lat2), p);
-    }
-    const lon2 = Math.atan2(Y, X);
-    return { lat: lat2 * R2D, lon: lon2 * R2D };
   }
+}
 
-  // --- UTM (WGS-84 / DSM) ---
-  function latLonToUTM(latDeg, lonDeg) {
-    const zone = Math.floor((lonDeg + 180) / 6) + 1;
-    const lon0 = ((zone - 1) * 6 - 180 + 3) * D2R;
-    const lat = latDeg * D2R, lon = lonDeg * D2R;
-    const a = WGS84.a, f = WGS84.f, k0 = 0.9996;
-    const e2 = 2 * f - f * f, ep2 = e2 / (1 - e2);
-    const N = a / Math.sqrt(1 - e2 * Math.sin(lat) ** 2);
-    const T = Math.tan(lat) ** 2;
-    const C = ep2 * Math.cos(lat) ** 2;
-    const A = Math.cos(lat) * (lon - lon0);
-    const M = a * ((1 - e2/4 - 3*e2*e2/64 - 5*e2*e2*e2/256) * lat
-      - (3*e2/8 + 3*e2*e2/32 + 45*e2*e2*e2/1024) * Math.sin(2*lat)
-      + (15*e2*e2/256 + 45*e2*e2*e2/1024) * Math.sin(4*lat)
-      - (35*e2*e2*e2/3072) * Math.sin(6*lat));
-    const E = 500000 + k0 * N * (A + (1 - T + C) * A**3 / 6 + (5 - 18*T + T*T + 72*C - 58*ep2) * A**5 / 120);
-    const North = k0 * (M + N * Math.tan(lat) * (A*A/2 + (5 - T + 9*C + 4*C*C) * A**4 / 24 + (61 - 58*T + T*T + 600*C - 330*ep2) * A**6 / 720));
-    return { zone, E, N: North };
+function unlockApp(userName) {
+  currentUser = userName;
+  document.getElementById("authOverlay").classList.add("hidden");
+  document.getElementById("mainApp").classList.remove("hidden");
+  document.getElementById("statusBar").textContent = `🛡️ 100% OFFLINE • ZERO INTERNET • USER: ${userName}`;
+  renderUserList();
+  resetInactivityTimer();
+}
+
+function lockApp() {
+  currentUser = null;
+  clearTimeout(inactivityTimer);
+  document.getElementById("mainApp").classList.add("hidden");
+  document.getElementById("authOverlay").classList.remove("hidden");
+  initAuth();
+}
+
+function resetInactivityTimer() {
+  clearTimeout(inactivityTimer);
+  if (!currentUser) return;
+  const mins = getParams().lockMin || 2;
+  inactivityTimer = setTimeout(() => lockApp(), mins * 60 * 1000);
+}
+["click", "keydown", "touchstart"].forEach(ev => document.addEventListener(ev, resetInactivityTimer));
+
+async function addNewUser() {
+  const name = document.getElementById("newUserName").value.trim();
+  const pin = document.getElementById("newUserPin").value.trim();
+  const msg = document.getElementById("userMsg");
+  if (!name || !/^\d{4,6}$/.test(pin)) {
+    msg.style.color = "var(--danger)";
+    return msg.textContent = "Enter valid Name and 4–6 digit PIN.";
   }
-
-  function utmToLatLon(zone, E, N) {
-    const a = WGS84.a, f = WGS84.f, k0 = 0.9996;
-    const e2 = 2 * f - f * f, ep2 = e2 / (1 - e2);
-    const e1 = (1 - Math.sqrt(1 - e2)) / (1 + Math.sqrt(1 - e2));
-    const x = E - 500000, y = N;
-    const M = y / k0;
-    const mu = M / (a * (1 - e2/4 - 3*e2*e2/64 - 5*e2*e2*e2/256));
-    const phi1 = mu + (3*e1/2 - 27*e1**3/32)*Math.sin(2*mu)
-      + (21*e1*e1/16 - 55*e1**4/32)*Math.sin(4*mu)
-      + (151*e1**3/96)*Math.sin(6*mu);
-    const N1 = a / Math.sqrt(1 - e2 * Math.sin(phi1)**2);
-    const T1 = Math.tan(phi1)**2;
-    const C1 = ep2 * Math.cos(phi1)**2;
-    const R1 = a * (1 - e2) / Math.pow(1 - e2 * Math.sin(phi1)**2, 1.5);
-    const D = x / (N1 * k0);
-    const lat = phi1 - (N1 * Math.tan(phi1) / R1) * (D*D/2 - (5 + 3*T1 + 10*C1 - 4*C1*C1 - 9*ep2)*D**4/24 + (61 + 90*T1 + 298*C1 + 45*T1*T1 - 252*ep2 - 3*C1*C1)*D**6/720);
-    const lon0 = ((zone - 1) * 6 - 180 + 3) * D2R;
-    const lon = lon0 + (D - (1 + 2*T1 + C1)*D**3/6 + (5 - 2*C1 + 28*T1 - 3*C1*C1 + 8*ep2 + 24*T1*T1)*D**5/120) / Math.cos(phi1);
-    return { lat: lat * R2D, lon: lon * R2D };
+  const users = getUsers();
+  if (users.some(u => u.name.toLowerCase() === name.toLowerCase())) {
+    msg.style.color = "var(--danger)";
+    return msg.textContent = "User already exists.";
   }
+  const salt = Math.random().toString(36).slice(2) + Date.now();
+  const hash = await sha256(salt + ":" + pin);
+  users.push({ name, salt, hash });
+  saveUsers(users);
+  document.getElementById("newUserName").value = "";
+  document.getElementById("newUserPin").value = "";
+  msg.style.color = "var(--accent)";
+  msg.textContent = `User "${name}" added securely.`;
+  renderUserList();
+}
 
-  // --- Indian Grid (LCC 1SP on Everest 1956) ---
-  function indianToLatLon(zoneKey, E, N) {
-    const z = INDIAN_ZONES[zoneKey];
-    const a = EV56.a, f = EV56.f, e = Math.sqrt(2*f - f*f);
-    const lat0 = z.lat0 * D2R, lon0 = z.lon0 * D2R;
-    const m0 = Math.cos(lat0) / Math.sqrt(1 - e*e*Math.sin(lat0)**2);
-    const t0 = Math.tan(Math.PI/4 - lat0/2) / Math.pow((1 - e*Math.sin(lat0))/(1 + e*Math.sin(lat0)), e/2);
-    const n = Math.sin(lat0);
-    const F = m0 / (n * Math.pow(t0, n));
-    const r0 = a * F * Math.pow(t0, n) * z.k0;
+function deleteUser(name) {
+  const users = getUsers();
+  if (users.length <= 1) return alert("At least one user must remain.");
+  if (!confirm(`Delete user "${name}"?`)) return;
+  saveUsers(users.filter(u => u.name !== name));
+  renderUserList();
+}
 
-    const dx = E - z.fe, dy = r0 - (N - z.fn);
-    const r = Math.sqrt(dx*dx + dy*dy) * (n >= 0 ? 1 : -1);
-    const theta = Math.atan2(dx, dy);
-    const t = Math.pow(r / (a * F * z.k0), 1 / n);
-    let lat = Math.PI/2 - 2 * Math.atan(t);
-    for (let i = 0; i < 6; i++) {
-      lat = Math.PI/2 - 2 * Math.atan(t * Math.pow((1 - e*Math.sin(lat))/(1 + e*Math.sin(lat)), e/2));
-    }
-    const lon = lon0 + theta / n;
-    return { lat: lat * R2D, lon: lon * R2D };
-  }
+function renderUserList() {
+  const users = getUsers();
+  document.getElementById("userList").innerHTML = users.map(u => `
+    <div class="user-row">
+      <span>👤 <b>${u.name}</b> ${u.name === currentUser ? "(Active)" : ""}</span>
+      ${users.length > 1 ? `<button class="btn-danger" onclick="deleteUser('${u.name}')">Remove</button>` : ""}
+    </div>
+  `).join("");
+}
 
-  function latLonToIndian(zoneKey, latDeg, lonDeg) {
-    const z = INDIAN_ZONES[zoneKey];
-    const a = EV56.a, f = EV56.f, e = Math.sqrt(2*f - f*f);
-    const lat0 = z.lat0 * D2R, lon0 = z.lon0 * D2R;
-    const lat = latDeg * D2R, lon = lonDeg * D2R;
-    const m0 = Math.cos(lat0) / Math.sqrt(1 - e*e*Math.sin(lat0)**2);
-    const t0 = Math.tan(Math.PI/4 - lat0/2) / Math.pow((1 - e*Math.sin(lat0))/(1 + e*Math.sin(lat0)), e/2);
-    const t  = Math.tan(Math.PI/4 - lat/2)  / Math.pow((1 - e*Math.sin(lat)) /(1 + e*Math.sin(lat)),  e/2);
-    const n = Math.sin(lat0);
-    const F = m0 / (n * Math.pow(t0, n));
-    const r0 = a * F * Math.pow(t0, n) * z.k0;
-    const r  = a * F * Math.pow(t, n)  * z.k0;
-    const theta = n * (lon - lon0);
-    return { E: z.fe + r * Math.sin(theta), N: z.fn + r0 - r * Math.cos(theta) };
-  }
+/* =========================================================================
+   5. UI HELPERS & INITIALIZATION
+   ========================================================================= */
+function switchTab(id, btn) {
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById(id).classList.remove("hidden");
+  if (btn) btn.classList.add("active");
+}
 
-  function toDMS(deg) {
-    const d = Math.floor(deg);
-    const mFloat = (deg - d) * 60;
-    const m = Math.floor(mFloat);
-    const s = ((mFloat - m) * 60).toFixed(3);
-    return `${String(d).padStart(2,'0')}° ${String(m).padStart(2,'0')}' ${String(s).padStart(6,'0')}"`;
-  }
+function toggleTheme() {
+  document.body.classList.toggle("day-mode");
+}
 
-  function getFigGR(E, N, figs) {
-    const eStr = String(Math.round(E)).padStart(7, '0').slice(-5);
-    const nStr = String(Math.round(N)).padStart(7, '0').slice(-5);
-    const k = figs / 2;
-    return eStr.slice(0, k) + ' ' + nStr.slice(0, k);
-  }
+function saveSettings() {
+  const dx = parseFloat(document.getElementById("setDx").value) || 295;
+  const dy = parseFloat(document.getElementById("setDy").value) || 736;
+  const dz = parseFloat(document.getElementById("setDz").value) || 257;
+  const lockMin = Math.max(1, parseInt(document.getElementById("setLockMin").value) || 2);
+  localStorage.setItem("gr_settings", JSON.stringify({ dx, dy, dz, lockMin }));
+  document.getElementById("setMsg").textContent = "Parameters & Auto-Lock saved offline.";
+  resetInactivityTimer();
+}
 
-  // --- Button Actions ---
-  function convertEsmToDsm() {
-    const zone = document.getElementById('esmZone').value;
-    const E = parseFloat(document.getElementById('esmE').value);
-    const N = parseFloat(document.getElementById('esmN').value);
-    if (isNaN(E) || isNaN(N)) return alert('Please enter valid Easting & Northing.');
-    const evLL = indianToLatLon(zone, E, N);
-    const sh = getShift();
-    const wgsLL = shiftDatum(evLL.lat, evLL.lon, EV56, WGS84, sh.dx, sh.dy, sh.dz);
-    const utm = latLonToUTM(wgsLL.lat, wgsLL.lon);
-    const box = document.getElementById('resEsmToDsm');
-    box.style.display = 'block';
-    box.innerText =
-      `DSM UTM Zone : ${utm.zone}N\n` +
-      `Full Easting : ${utm.E.toFixed(1)} m\n` +
-      `Full Northing: ${utm.N.toFixed(1)} m\n` +
-      `6-Fig GR     : ${getFigGR(utm.E, utm.N, 6)}\n` +
-      `8-Fig GR     : ${getFigGR(utm.E, utm.N, 8)}\n` +
-      `10-Fig GR    : ${getFigGR(utm.E, utm.N, 10)}\n` +
-      `WGS-84 Lat   : ${toDMS(wgsLL.lat)} N\n` +
-      `WGS-84 Lon   : ${toDMS(wgsLL.lon)} E`;
-  }
+function populateZones() {
+  const tSel = document.getElementById("targetDsmZone");
+  const sSel = document.getElementById("srcDsmZone");
+  const llSel = document.getElementById("llDsmZone");
+  const d2llSel = document.getElementById("dsmToLLZone");
+  const tbody = document.getElementById("zoneTableBody");
 
-  function convertDsmToEsm() {
-    const zIn = parseInt(document.getElementById('dsmZoneIn').value);
-    const E = parseFloat(document.getElementById('dsmEIn').value);
-    const N = parseFloat(document.getElementById('dsmNIn').value);
-    if (isNaN(zIn) || isNaN(E) || isNaN(N)) return alert('Enter valid UTM Zone, Easting & Northing.');
-    const wgsLL = utmToLatLon(zIn, E, N);
-    const sh = getShift();
-    const evLL = shiftDatum(wgsLL.lat, wgsLL.lon, WGS84, EV56, -sh.dx, -sh.dy, -sh.dz);
-    const targetZone = document.getElementById('esmZone').value;
-    const ind = latLonToIndian(targetZone, evLL.lat, evLL.lon);
-    const box = document.getElementById('resDsmToEsm');
-    box.style.display = 'block';
-    box.innerText =
-      `Indian Zone  : ${targetZone}\n` +
-      `Full Easting : ${ind.E.toFixed(1)} m\n` +
-      `Full Northing: ${ind.N.toFixed(1)} m\n` +
-      `6-Fig GR     : ${getFigGR(ind.E, ind.N, 6)}\n` +
-      `8-Fig GR     : ${getFigGR(ind.E, ind.N, 8)}\n` +
-      `10-Fig GR    : ${getFigGR(ind.E, ind.N, 10)}`;
-  }
+  DSM_ZONES.forEach(z => {
+    const opt = `<option value="${z.id}">DSM ${z.id} (Lon ${z.lon0}°E)</option>`;
+    tSel.insertAdjacentHTML("beforeend", opt);
+    sSel.insertAdjacentHTML("beforeend", opt);
+    llSel.insertAdjacentHTML("beforeend", opt);
+    d2llSel.insertAdjacentHTML("beforeend", opt);
+    tbody.insertAdjacentHTML("beforeend", `
+      <tr>
+        <td><b>${z.id}</b></td>
+        <td>${z.lon0}°E</td>
+        <td>${z.lat0.toFixed(4)}°N</td>
+        <td>${z.sp1.toFixed(4)}°N</td>
+        <td>${z.sp2.toFixed(4)}°N</td>
+      </tr>
+    `);
+  });
+  sSel.value = "5D";
+  d2llSel.value = "5D";
 
-  function dsmToLatLon() {
-    const z = parseInt(document.getElementById('llZone').value);
-    const E = parseFloat(document.getElementById('llE').value);
-    const N = parseFloat(document.getElementById('llN').value);
-    if (isNaN(z) || isNaN(E) || isNaN(N)) return alert('Enter valid UTM values.');
-    const ll = utmToLatLon(z, E, N);
-    const box = document.getElementById('resDsmToLL');
-    box.style.display = 'block';
-    box.innerText =
-      `Latitude (DMS) : ${toDMS(ll.lat)} N\n` +
-      `Longitude (DMS): ${toDMS(ll.lon)} E\n` +
-      `Decimal Lat    : ${ll.lat.toFixed(6)}\n` +
-      `Decimal Lon    : ${ll.lon.toFixed(6)}`;
-  }
+  const p = getParams();
+  document.getElementById("setDx").value = p.dx;
+  document.getElementById("setDy").value = p.dy;
+  document.getElementById("setDz").value = p.dz;
+  document.getElementById("setLockMin").value = p.lockMin;
+}
 
-  function latLonToDsm() {
-    const ld = parseFloat(document.getElementById('latD').value) || 0;
-    const lm = parseFloat(document.getElementById('latM').value) || 0;
-    const ls = parseFloat(document.getElementById('latS').value) || 0;
-    const od = parseFloat(document.getElementById('lonD').value) || 0;
-    const om = parseFloat(document.getElementById('lonM').value) || 0;
-    const os = parseFloat(document.getElementById('lonS').value) || 0;
-    const lat = ld + lm / 60 + ls / 3600;
-    const lon = od + om / 60 + os / 3600;
-    if (lat === 0 || lon === 0) return alert('Enter valid DD:MM:SS values.');
-    const utm = latLonToUTM(lat, lon);
-    const box = document.getElementById('resLLToDsm');
-    box.style.display = 'block';
-    box.innerText =
-      `DSM UTM Zone : ${utm.zone}N\n` +
-      `Full Easting : ${utm.E.toFixed(1)} m\n` +
-      `Full Northing: ${utm.N.toFixed(1)} m\n` +
-      `6-Fig GR     : ${getFigGR(utm.E, utm.N, 6)}\n` +
-      `10-Fig GR    : ${getFigGR(utm.E, utm.N, 10)}`;
-  }
+populateZones();
+initAuth();
 </script>
 </body>
 </html>
